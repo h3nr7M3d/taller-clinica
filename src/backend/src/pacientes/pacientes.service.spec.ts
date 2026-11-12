@@ -13,15 +13,18 @@ describe('PacientesService.crearPaciente (HU06)', () => {
 
   it('rechaza un DNI que no tiene 8 dígitos y no inserta', async () => {
     const err = await service
-      .crearPaciente({
-        tipoDocumento: 'DNI',
-        numeroDocumento: '1234567',
-        nombres: 'Ana',
-        apellidoPaterno: 'Pérez',
-        apellidoMaterno: 'López',
-        fechaNacimiento: '1990-01-01',
-        sexo: 'F',
-      })
+      .crearPaciente(
+        {
+          tipoDocumento: 'DNI',
+          numeroDocumento: '1234567',
+          nombres: 'Ana',
+          apellidoPaterno: 'Pérez',
+          apellidoMaterno: 'López',
+          fechaNacimiento: '1990-01-01',
+          sexo: 'F',
+        },
+        '10000000-0000-7000-8000-000000000007',
+      )
       .catch((e: unknown) => e);
 
     expect(err).toBeInstanceOf(BadRequestException);

@@ -19,14 +19,16 @@ describe('AgendaService.crearCita (HU01)', () => {
       );
 
     const err = await service
-      .crearCita({
-        pacienteId: '20000000-0000-7000-8000-000000000001',
-        medicoId: '30000000-0000-7000-8000-000000000004',
-        inicio: '2027-06-01T14:00:00.000Z',
-        motivo: 'Control (dato ficticio)',
-        enviarRecordatorio: true,
-        creadoPor: '10000000-0000-7000-8000-000000000001',
-      })
+      .crearCita(
+        {
+          pacienteId: '20000000-0000-7000-8000-000000000001',
+          medicoId: '30000000-0000-7000-8000-000000000004',
+          inicio: '2027-06-01T14:00:00.000Z',
+          motivo: 'Control (dato ficticio)',
+          enviarRecordatorio: true,
+        },
+        '10000000-0000-7000-8000-000000000001',
+      )
       .catch((e: unknown) => e);
 
     expect(err).toBeInstanceOf(ConflictException);
