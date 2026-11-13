@@ -204,7 +204,10 @@ export class AgendaService {
     return slots;
   }
 
-  async crearCita(dto: CrearCitaDto): Promise<{ id: string; folio: string }> {
+  async crearCita(
+    dto: CrearCitaDto,
+    usuarioId: string,
+  ): Promise<{ id: string; folio: string }> {
     const inicio = new Date(dto.inicio);
     const fin = new Date(inicio.getTime() + 30 * 60 * 1000);
 
@@ -227,7 +230,7 @@ export class AgendaService {
           inicio.toISOString(),
           fin.toISOString(),
           dto.motivo,
-          dto.creadoPor,
+          usuarioId,
         ],
       );
     } catch (e) {
@@ -247,7 +250,7 @@ export class AgendaService {
         `INSERT INTO auditoria.bitacora (usuario_id, accion, recurso, recurso_id, paciente_id, detalle)
          VALUES ($1, 'ESCRITURA', 'agenda.cita', $2, $3, $4::jsonb)`,
         [
-          dto.creadoPor,
+          usuarioId,
           citaId,
           dto.pacienteId,
           JSON.stringify({ accion: 'CREAR_CITA', folio, inicio: dto.inicio }),

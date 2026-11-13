@@ -12,6 +12,5 @@ export class CrearPacienteDto {
   canalRecordatorio?: 'email' | 'sms';
   seguro?: string;
   alergias?: string;
-  creadoPor?: string;
 }
 

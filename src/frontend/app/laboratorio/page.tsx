@@ -339,7 +339,6 @@ function LaboratorioContent() {
         rangoReferencia: rango,
         observaciones: observaciones,
         archivoUrl: `https://archivos.sanrafael.example.pe/lab/${ordenActiva.examenNombre.replace(/\s+/g, '_')}_${ordenActiva.pacienteDni}.pdf`,
-        registradoPor: user?.id || "10000000-0000-7000-8000-000000000009",
       };
 
       const res = await apiFetch("/laboratorio/resultados", {

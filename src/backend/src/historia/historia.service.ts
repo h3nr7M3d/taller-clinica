@@ -1,4 +1,10 @@
-import { Injectable, BadRequestException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { AnularEntradaDto, CrearConsultaDto } from './dto/historia.dto.js';
 
@@ -545,24 +551,36 @@ export class HistoriaService {
     };
   }
 
-  async anularEntrada(dto: AnularEntradaDto): Promise<{ success: boolean; mensaje: string; auditId: string }> {
+  async anularEntrada(
+    dto: AnularEntradaDto,
+    usuarioId: string,
+  ): Promise<{ success: boolean; mensaje: string; auditId: string }> {
     const motivoLimpio = (dto.motivo || '').trim();
     if (motivoLimpio.length < 10) {
       throw new BadRequestException('El motivo de anulación debe tener al menos 10 caracteres');
     }
 
-    const operadorId = dto.anuladoPor || '10000000-0000-7000-8000-000000000001';
+    const operadorId = usuarioId;
 
-    // Insertar anulación inmutable en hce.anulacion
+    // Insertar anulación inmutable en hce.anulacion. Solo se confirma (y se
+    // audita) si la fila realmente se guardó: una anulación no se repite.
+    let anuladas: unknown[];
     try {
-      await this.dataSource.query(
+      anuladas = await this.dataSource.query(
         `INSERT INTO hce.anulacion (entrada_id, anulado_por, motivo)
          VALUES ($1, $2, $3)
-         ON CONFLICT (entrada_id) DO NOTHING`,
+         ON CONFLICT (entrada_id) DO NOTHING
+         RETURNING entrada_id`,
         [dto.entradaId, operadorId, motivoLimpio],
       );
-    } catch (err: any) {
-      console.warn('Registro de anulación en BD:', err.message);
+    } catch (err) {
+      if ((err as { code?: string }).code === '23503') {
+        throw new NotFoundException('La entrada de la historia clínica no existe.');
+      }
+      throw err;
+    }
+    if (anuladas.length === 0) {
+      throw new ConflictException('La entrada ya fue anulada; la anulación no se puede repetir.');
     }
 
     // Registrar en auditoria.bitacora
@@ -592,9 +610,19 @@ export class HistoriaService {
     };
   }
 
-  async crearConsulta(dto: CrearConsultaDto): Promise<{ success: boolean; id: string; mensaje: string }> {
-    const medicoId = dto.medicoId || '30000000-0000-7000-8000-000000000004';
-    const _creadorId = dto.creadoPor || '10000000-0000-7000-8000-000000000001';
+  async crearConsulta(
+    dto: CrearConsultaDto,
+    usuarioId: string,
+  ): Promise<{ success: boolean; id: string; mensaje: string }> {
+    // La consulta la firma el médico vinculado al usuario de la sesión.
+    const medicos: { id: string }[] = await this.dataSource.query(
+      `SELECT id FROM agenda.medico WHERE usuario_id = $1 AND activo`,
+      [usuarioId],
+    );
+    const medicoId = medicos[0]?.id;
+    if (!medicoId) {
+      throw new ForbiddenException('Solo un médico activo puede registrar consultas en la HCE.');
+    }
 
     const insertResult = await this.dataSource.query(
       `INSERT INTO hce.entrada (paciente_id, medico_id, motivo_consulta, enfermedad_actual, examen_fisico)

@@ -151,7 +151,6 @@ function AgendaPageContent() {
           inicio: slotSeleccionado.inicio,
           motivo,
           enviarRecordatorio: recordatorio,
-          creadoPor: user?.id ?? "",
         }),
       });
       if (!r.ok) {

@@ -4,6 +4,8 @@ import { AuthenticatedGuard } from '../seguridad/guards/authenticated.guard.js';
 import { RolesGuard } from '../seguridad/guards/roles.guard.js';
 import { PacientesService } from './pacientes.service.js';
 import { CrearPacienteDto } from './dto/crear-paciente.dto.js';
+import type { UserSession } from '../seguridad/seguridad.service.js';
+import { UsuarioActual } from '../seguridad/decorators/usuario-actual.decorator.js';
 
 @Controller('pacientes')
 @UseGuards(AuthenticatedGuard, RolesGuard)
@@ -17,8 +19,11 @@ export class PacientesController {
   }
 
   @Post()
-  crearPaciente(@Body() dto: CrearPacienteDto) {
-    return this.pacientesService.crearPaciente(dto);
+  crearPaciente(
+    @Body() dto: CrearPacienteDto,
+    @UsuarioActual() usuario: UserSession,
+  ) {
+    return this.pacientesService.crearPaciente(dto, usuario.id);
   }
 }
 

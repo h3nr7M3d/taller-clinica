@@ -177,7 +177,10 @@ export class LaboratorioService {
     }
   }
 
-  async guardarResultado(dto: PublicarResultadoDto): Promise<{ success: boolean; id: string; mensaje: string }> {
+  async guardarResultado(
+    dto: PublicarResultadoDto,
+    usuarioId: string,
+  ): Promise<{ success: boolean; id: string; mensaje: string }> {
     let valorCadena = dto.resultadoValor;
     if (!valorCadena) {
       if (dto.colTotal !== undefined) {
@@ -193,15 +196,6 @@ export class LaboratorioService {
       dto.archivoUrl ||
       'https://archivos.sanrafael.example.pe/lab/Reporte_Laboratorio_Firmado.pdf';
 
-    // Obtener un usuario válido para registrado_por si no viene uno
-    let usuarioId = dto.registradoPor;
-    if (!usuarioId) {
-      const usuarios = await this.dataSource.query(
-        `SELECT id FROM seguridad.usuario WHERE username = 'jnavarro' OR rol_id = 5 LIMIT 1`,
-      );
-      usuarioId = usuarios[0]?.id || '10000000-0000-7000-8000-000000000009';
-    }
-
     // Insertar o actualizar resultado en laboratorio.resultado (UPSERT)
     const result = await this.dataSource.query(
       `INSERT INTO laboratorio.resultado (orden_item_id, valor, unidad, rango_referencia, archivo_url, observaciones, registrado_por)
@@ -213,6 +207,7 @@ export class LaboratorioService {
          rango_referencia = EXCLUDED.rango_referencia,
          archivo_url = EXCLUDED.archivo_url,
          observaciones = EXCLUDED.observaciones,
+         registrado_por = EXCLUDED.registrado_por,
          registrado_en = now()
        RETURNING id`,
       [

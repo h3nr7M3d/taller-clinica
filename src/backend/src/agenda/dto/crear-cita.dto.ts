@@ -4,6 +4,5 @@ export class CrearCitaDto {
   inicio!: string;
   motivo!: string;
   enviarRecordatorio!: boolean;
-  creadoPor!: string;
 }
 

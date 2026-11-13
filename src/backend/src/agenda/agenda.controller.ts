@@ -12,6 +12,8 @@ import { AuthenticatedGuard } from '../seguridad/guards/authenticated.guard.js';
 import { RolesGuard } from '../seguridad/guards/roles.guard.js';
 import { AgendaService } from './agenda.service.js';
 import { CrearCitaDto } from './dto/crear-cita.dto.js';
+import type { UserSession } from '../seguridad/seguridad.service.js';
+import { UsuarioActual } from '../seguridad/decorators/usuario-actual.decorator.js';
 
 @Controller('agenda')
 @UseGuards(AuthenticatedGuard)
@@ -48,8 +50,11 @@ export class AgendaController {
   @Post('citas')
   @UseGuards(AuthenticatedGuard, RolesGuard)
   @Roles('admision', 'administrador')
-  crearCita(@Body() dto: CrearCitaDto) {
-    return this.agendaService.crearCita(dto);
+  crearCita(
+    @Body() dto: CrearCitaDto,
+    @UsuarioActual() usuario: UserSession,
+  ) {
+    return this.agendaService.crearCita(dto, usuario.id);
   }
 }
 

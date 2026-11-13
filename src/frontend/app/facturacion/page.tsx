@@ -213,7 +213,6 @@ function FacturacionContent() {
         serie: serieMap[tipoComp],
         metodoPago,
         referenciaPos: metodoPago === "pos" ? referenciaPos : undefined,
-        emitidoPor: user?.id,
         items: liquidacionActual.items.map((i) => ({
           conceptoId: i.conceptoId,
           descripcion: i.descripcion,

@@ -15,6 +15,5 @@ export class EmitirComprobanteDto {
   metodoPago!: 'pos' | 'yape' | 'efectivo';
   referenciaPos?: string;
   items!: ItemComprobanteDto[];
-  emitidoPor?: string;
 }
 

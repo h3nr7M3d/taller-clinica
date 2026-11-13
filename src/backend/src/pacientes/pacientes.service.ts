@@ -195,7 +195,10 @@ export class PacientesService {
     }
   }
 
-  async crearPaciente(dto: CrearPacienteDto): Promise<{ success: boolean; id: string; mensaje: string }> {
+  async crearPaciente(
+    dto: CrearPacienteDto,
+    usuarioId: string,
+  ): Promise<{ success: boolean; id: string; mensaje: string }> {
     if (!dto.numeroDocumento || !dto.nombres || !dto.apellidoPaterno) {
       throw new BadRequestException('Documento, nombres y apellido paterno son requeridos');
     }
@@ -207,7 +210,7 @@ export class PacientesService {
       throw new BadRequestException('El DNI debe tener exactamente 8 dígitos');
     }
 
-    const creadorId = dto.creadoPor || '10000000-0000-7000-8000-000000000001';
+    const creadorId = usuarioId;
     const emailDefault = dto.email || `${dto.nombres.toLowerCase().replace(/\s+/g, '')}@ejemplo.pe`;
     const canal = dto.canalRecordatorio || 'email';
 

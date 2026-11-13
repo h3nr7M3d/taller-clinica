@@ -324,7 +324,6 @@ function PacientesContent() {
       direccion: nuevoDireccion.trim() || "Sede San Borja",
       seguro: nuevoSeguro,
       alergias: nuevoAlergias.trim() || "Ninguna registrada",
-      creadoPor: user?.id || "10000000-0000-7000-8000-000000000001",
     };
 
     const birthYear = new Date(nuevoNacimiento).getFullYear();

@@ -2,6 +2,8 @@ import { Body, Controller, Get, Param, Post, UseGuards } from '@nestjs/common';
 import { AuthenticatedGuard } from '../seguridad/guards/authenticated.guard.js';
 import { HistoriaService } from './historia.service.js';
 import { AnularEntradaDto, CrearConsultaDto } from './dto/historia.dto.js';
+import type { UserSession } from '../seguridad/seguridad.service.js';
+import { UsuarioActual } from '../seguridad/decorators/usuario-actual.decorator.js';
 
 @Controller('historia')
 @UseGuards(AuthenticatedGuard)
@@ -14,13 +16,19 @@ export class HistoriaController {
   }
 
   @Post('anular')
-  anularEntrada(@Body() dto: AnularEntradaDto) {
-    return this.historiaService.anularEntrada(dto);
+  anularEntrada(
+    @Body() dto: AnularEntradaDto,
+    @UsuarioActual() usuario: UserSession,
+  ) {
+    return this.historiaService.anularEntrada(dto, usuario.id);
   }
 
   @Post('consulta')
-  crearConsulta(@Body() dto: CrearConsultaDto) {
-    return this.historiaService.crearConsulta(dto);
+  crearConsulta(
+    @Body() dto: CrearConsultaDto,
+    @UsuarioActual() usuario: UserSession,
+  ) {
+    return this.historiaService.crearConsulta(dto, usuario.id);
   }
 }
 

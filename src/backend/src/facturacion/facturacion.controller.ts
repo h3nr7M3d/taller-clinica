@@ -2,6 +2,8 @@ import { Body, Controller, Get, Post, Query, UseGuards } from '@nestjs/common';
 import { AuthenticatedGuard } from '../seguridad/guards/authenticated.guard.js';
 import { FacturacionService } from './facturacion.service.js';
 import { EmitirComprobanteDto } from './dto/emitir-comprobante.dto.js';
+import type { UserSession } from '../seguridad/seguridad.service.js';
+import { UsuarioActual } from '../seguridad/decorators/usuario-actual.decorator.js';
 
 @Controller('facturacion')
 @UseGuards(AuthenticatedGuard)
@@ -18,8 +20,11 @@ export class FacturacionController {
 
   /** POST /facturacion/comprobantes */
   @Post('comprobantes')
-  emitirComprobante(@Body() dto: EmitirComprobanteDto) {
-    return this.facturacionService.emitirComprobante(dto);
+  emitirComprobante(
+    @Body() dto: EmitirComprobanteDto,
+    @UsuarioActual() usuario: UserSession,
+  ) {
+    return this.facturacionService.emitirComprobante(dto, usuario.id);
   }
 }
 

@@ -48,8 +48,6 @@ export interface ComprobanteEmitido {
   mensaje: string;
 }
 
-const CAJERO_ID = '10000000-0000-7000-8000-000000000010'; // evargas / cajero
-
 @Injectable()
 export class FacturacionService {
   constructor(private readonly dataSource: DataSource) {}
@@ -186,8 +184,11 @@ export class FacturacionService {
     };
   }
 
-  async emitirComprobante(dto: EmitirComprobanteDto): Promise<ComprobanteEmitido> {
-    const emitidoPor = dto.emitidoPor || CAJERO_ID;
+  async emitirComprobante(
+    dto: EmitirComprobanteDto,
+    usuarioId: string,
+  ): Promise<ComprobanteEmitido> {
+    const emitidoPor = usuarioId;
 
     // Calcular siguiente número de comprobante para la serie
     const res = await this.dataSource.query(
